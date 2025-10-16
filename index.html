@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Memória Romântica Interativa</title>
+<style>
+body, html {
+  margin:0; padding:0; width:100%; height:100%;
+  font-family:Inter, sans-serif; background:#000; overflow:hidden;
+  display:flex; justify-content:center; align-items:center;
+}
+
+/* ===== BOTÕES DE INTERAÇÃO ===== */
+#interaction{ display:flex; flex-direction:column; align-items:center; gap:15px; }
+.btn{ padding:14px 24px; border-radius:999px; border:none;
+  background: linear-gradient(90deg,#ff4d6d,#ff8a8a); color:#fff;
+  font-weight:700; font-size:16px; cursor:pointer; transition:0.2s; opacity:0.9;}
+.btn:hover{opacity:1;}
+.btn:active{transform:scale(0.95);}
+.hidden{display:none;}
+
+/* ===== CARROSSEL ===== */
+.carousel-image { position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity .9s ease-in-out; }
+.carousel-image.active { opacity:1; }
+
+/* ===== EMOJIS ===== */
+.hearts { position:absolute; inset:0; pointer-events:none; z-index:2; }
+.heart { position:absolute; transform:translateY(0); opacity:0.9;
+        animation-name: floatUp; animation-timing-function: linear; animation-iteration-count: infinite; color:#ff6b9a; }
+@keyframes floatUp { 0%{transform:translateY(100%) scale(.8) rotate(0deg);opacity:0;} 10%{opacity:1;} 100%{transform:translateY(-150%) scale(1.2) rotate(360deg);opacity:0;} }
+
+/* ===== OVERLAY ===== */
+.overlay { position:absolute; inset:0; z-index:3; display:flex; flex-direction:column; justify-content:flex-start; align-items:center; padding:20px; }
+.header { display:flex; justify-content:space-between; align-items:center; width:100%; }
+.url-pill { background:rgba(255,255,255,0.06); padding:6px 10px; border-radius:999px; font-size:12px; color:#cfcfcf; }
+.counter-pill {
+  background:rgba(255,255,255,0.06);
+  padding:6px 10px;
+  border-radius:12px;
+  font-weight:700;
+  font-size:13px;
+  color:#ffdfe9; /* mesma cor do texto */
+  text-shadow:0 0 10px rgba(255,105,155,0.3);
+}
+
+.title { font-weight:800; font-size:22px; color:#ffdfe9; text-shadow:0 6px 18px rgba(255,105,155,0.12); margin-top:10px; }
+.names { font-size:14px; color:#ffdfe9; opacity:0.9; margin-top:2px; }
+
+.letter { background: rgba(0,0,0,0.35); backdrop-filter: blur(4px); padding:10px; border-radius:12px;
+  font-size:13px; line-height:1.4; max-height:150px; overflow:auto; color:#f7ecf1; box-shadow:0 6px 20px rgba(0,0,0,0.6); margin-top:10px; }
+.letter::-webkit-scrollbar{height:6px;width:6px;}
+.letter::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.08);border-radius:6px;}
+
+/* ===== MUSIC PLAYER ===== */
+.music-controls { display:flex; align-items:center; gap:12px; margin-top:15px; color:#ffdfe9; flex-wrap:wrap; }
+.play-btn {
+  width:60px; height:60px;
+  background: radial-gradient(circle at 30% 30%, #ff4d6d, #b31245);
+  border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; position:relative;
+  transition:0.2s;
+  box-shadow:0 0 15px rgba(255,77,109,0.5);
+}
+.play-btn:hover{
+  transform:scale(1.15);
+  box-shadow:0 0 25px rgba(255,77,109,0.8);
+}
+.play-btn svg{
+  width:26px; height:26px;
+  fill:#fff;
+  transition: transform 0.3s ease;
+}
+.play-btn.playing svg{
+  transform:scale(0.9);
+}
+
+/* Equalizer */
+.equalizer {
+  display:flex; align-items:flex-end; gap:3px;
+  position:absolute; bottom:8px; height:18px;
+}
+.bar { width:4px; height:5px; background:#fff; border-radius:2px; animation: bounce 1s infinite; animation-play-state:paused; }
+.bar:nth-child(1){ animation-delay:0s; }
+.bar:nth-child(2){ animation-delay:0.1s; }
+.bar:nth-child(3){ animation-delay:0.2s; }
+.bar:nth-child(4){ animation-delay:0.3s; }
+.bar:nth-child(5){ animation-delay:0.4s; }
+@keyframes bounce{ 0%,100%{height:5px;}50%{height:15px;} }
+
+/* ===== RESPONSIVO ===== */
+@media(min-width:768px){
+  .overlay { max-width:600px; margin:auto; top:50%; left:50%; transform:translate(-50%,-50%); }
+  .letter { max-height:300px; font-size:15px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ===== INTERAÇÃO ===== -->
+<div id="interaction">
+  <button id="btn1" class="btn">Meu coração é seu ❤️</button>
+  <button id="btn2" class="btn hidden">Meu amor cresce a cada instante 💞</button>
+  <button id="btn3" class="btn hidden">AMO VOCÊS ❤❤</button>
+</div>
+
+<!-- ===== MEMÓRIA ===== -->
+<div id="memory" class="hidden">
+  <img src="foto1.jpg" class="carousel-image active">
+  <img src="foto2.jpg" class="carousel-image">
+  <img src="foto3.jpg" class="carousel-image">
+
+  <div class="hearts" id="emoji-container"></div>
+
+  <div class="overlay">
+    <div class="header">
+      <div class="url-pill">eternalmemories.com/willesanny</div>
+      <div class="counter-pill" id="rel-time-phone">0A 0M 0D 0h</div>
+    </div>
+
+    <div class="title">Para o amor da minha vida 💕💌</div>
+    <div class="names">will & Sanny</div>
+
+    <div class="letter" id="letter-phone">
+     Desde que você apareceu, tudo ficou diferente, mais leve, mais bonito, mais verdadeiro. Eu não sei se foi o destino, a sorte ou só um daqueles acasos da vida… mas sei que foi o melhor deles. Com você, as horas passam voando, as conversas nunca são o bastante, e até o silêncio parece fazer sentido. Tem algo em você que acalma e ao mesmo tempo bagunça, e eu gosto exatamente disso: dessa mistura de paz e intensidade que só você tem. Se eu pudesse escolher de novo, escolheria você mil vezes. Não porque é perfeito, mas porque com você, até o imperfeito vira parte da história mais bonita que eu já vivi. E sabe o que é mais engraçado? Eu nem sabia que precisava de tudo isso… até te encontrar. 💞
+    </div>
+
+    <div class="music-controls">
+      <div class="play-btn" id="play-music">
+        <svg id="play-icon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        <div class="equalizer">
+          <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+        </div>
+      </div>
+      <div class="music-title">Foi assim - Sotam</div>
+    </div>
+    <div id="rel-time-detailed-phone" style="color:#ffdfe9; text-shadow:0 0 10px rgba(255,105,155,0.3);"></div>
+  </div>
+</div>
+
+<script>
+const btn1=document.getElementById('btn1');
+const btn2=document.getElementById('btn2');
+const btn3=document.getElementById('btn3');
+const interaction=document.getElementById('interaction');
+const memory=document.getElementById('memory');
+
+btn1.onclick=()=>{ btn2.classList.remove('hidden'); btn1.disabled=true; btn1.style.opacity='0.7'; };
+btn2.onclick=()=>{ btn3.classList.remove('hidden'); btn2.disabled=true; btn2.style.opacity='0.7'; };
+btn3.onclick=()=>{
+  interaction.style.display='none';
+  memory.classList.remove('hidden');
+  renderEmojis(); startCronometro(); startCarousel();
+};
+
+const emojiList=['💖','💞','😍','🥰','💕','💓','💗','💘'];
+function renderEmojis(){
+  const container=document.getElementById('emoji-container');
+  container.innerHTML='';
+  for(let i=0;i<30;i++){
+    const e=emojiList[Math.floor(Math.random()*emojiList.length)];
+    const span=document.createElement('span');
+    span.textContent=e; span.className='heart';
+    span.style.left=`${Math.random()*90}%`;
+    span.style.fontSize=`${14+Math.random()*10}px`;
+    span.style.animationDuration=`${3+Math.random()*3}s`;
+    container.appendChild(span);
+  }
+}
+
+let startDate=new Date('2025-01-10T00:00:00');
+function startCronometro(){
+  setInterval(()=>{
+    const now=new Date();
+    let diff=now-startDate;
+    const totalSeconds=Math.floor(diff/1000);
+    const years=Math.floor(totalSeconds/(365*24*60*60));
+    const months=Math.floor((totalSeconds%(365*24*60*60))/(30*24*60*60));
+    const days=Math.floor((totalSeconds%(30*24*60*60))/(24*60*60));
+    const hours=Math.floor((totalSeconds%(24*60*60))/(60*60));
+    const minutes=Math.floor((totalSeconds%(60*60))/60);
+    const seconds=totalSeconds%60;
+    document.getElementById('rel-time-phone').textContent=`${years}A ${months}M ${days}D ${hours}h`;
+    document.getElementById('rel-time-detailed-phone').textContent=
+      `${years} anos, ${months} meses, ${days} dias, ${hours}h ${minutes}m ${seconds}s`;
+  },1000);
+}
+
+let carouselIndex=0;
+const carousel=document.querySelectorAll('.carousel-image');
+function startCarousel(){
+  setInterval(()=>{
+    carouselIndex=(carouselIndex+1)%carousel.length;
+    carousel.forEach((img,idx)=>img.classList.toggle('active',idx===carouselIndex));
+  },3500);
+}
+
+const audio=new Audio('music.mp3');
+const playBtn=document.getElementById('play-music');
+const playIcon=document.getElementById('play-icon');
+const bars=document.querySelectorAll('.bar');
+let isPlaying=false;
+
+playBtn.addEventListener('click',()=>{
+  if(isPlaying){
+    audio.pause();
+    bars.forEach(b=>b.style.animationPlayState='paused');
+    playIcon.setAttribute('d','M8 5v14l11-7z'); // play
+    playBtn.classList.remove('playing');
+  } else {
+    audio.play();
+    bars.forEach(b=>b.style.animationPlayState='running');
+    playIcon.innerHTML='<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>'; // pause
+    playBtn.classList.add('playing');
+  }
+  isPlaying=!isPlaying;
+});
+</script>
+</body>
+</html>
